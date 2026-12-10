@@ -1141,7 +1141,10 @@
   }
 
   // 이벤트 리스너 안전 바인딩 ⚡
-  if (btnStart) {
+  // (스크립트가 <head>에 있어 로드 시점에는 버튼이 없으므로 initApp에서 호출한다)
+  function bindQuizNav() {
+  if (btnStart && !btnStart.dataset.bound) {
+    btnStart.dataset.bound = '1';
     btnStart.addEventListener('click', function() {
       resetQuiz();
       renderPage(0);
@@ -1149,7 +1152,8 @@
     });
   }
 
-  if (btnPrev) {
+  if (btnPrev && !btnPrev.dataset.bound) {
+    btnPrev.dataset.bound = '1';
     btnPrev.addEventListener('click', function() {
       if (currentPage > 0) {
         renderPage(currentPage - 1);
@@ -1157,7 +1161,8 @@
     });
   }
 
-  if (btnNext) {
+  if (btnNext && !btnNext.dataset.bound) {
+    btnNext.dataset.bound = '1';
     btnNext.addEventListener('click', function() {
       // 오타 완벽 수정: currentPage * itemsPerPage
       var start      = currentPage * itemsPerPage;
@@ -1193,6 +1198,7 @@
       }
     });
   }
+  }
 
   /* ================================================================
    * 사이드바 및 모바일 제어
@@ -1226,6 +1232,11 @@
       if (document.getElementById('intro-title')) document.getElementById('intro-title').innerText = "🌱 기질 및 성격 7차원 자가진단";
       if (document.getElementById('intro-subtitle')) document.getElementById('intro-subtitle').innerText = "Cloninger 성격 모델 기반 (기본 간이진단)";
       if (document.getElementById('intro-meta')) document.getElementById('intro-meta').innerHTML = "총 <strong>42문항</strong> / 소요시간 약 <strong>5~7분</strong>";
+    } else {
+      shuffleQuestions();
+      if (document.getElementById('intro-title')) document.getElementById('intro-title').innerText = "🧬 종합 심화 정밀진단 (베타 무료)";
+      if (document.getElementById('intro-subtitle')) document.getElementById('intro-subtitle').innerText = "Cloninger 성격 모델 기반 (심화 분석)";
+      if (document.getElementById('intro-meta')) document.getElementById('intro-meta').innerHTML = "총 <strong>" + questions.length + "문항</strong> / 소요시간 약 <strong>15~20분</strong>";
     }
     window.restartTest();
   };
@@ -1260,6 +1271,24 @@
    * 앱 실행 진입점 (Initialization)
    * ================================================================ */
   function initApp() {
+    // DOM 요소 바인딩 (initApp이 두 번 정의되어 첫 정의가 실행되지 않으므로 여기서 직접 연결)
+    screenIntro  = document.getElementById('screen-intro');
+    screenQuiz   = document.getElementById('screen-quiz');
+    screenResult = document.getElementById('screen-result');
+    screenAdmin  = document.getElementById('screen-admin');
+    progressBar  = document.getElementById('progressBar');
+    progressText = document.getElementById('progressText');
+    quizBlock    = document.getElementById('quizBlock');
+    resultWrap   = document.getElementById('resultWrap');
+    btnStart     = document.getElementById('btnStart');
+    btnPrev      = document.getElementById('btnPrev');
+    btnNext      = document.getElementById('btnNext');
+    payModal     = document.getElementById('payModal');
+    btnPaySubmit = document.getElementById('btnPaySubmit');
+    lockIcon     = document.getElementById('lockIcon');
+    toastMsg     = document.getElementById('toastMsg');
+    if (typeof bindQuizNav === 'function') bindQuizNav();
+
     if (typeof briefQuestions !== 'undefined') {
       questions = briefQuestions;
     } else {
